@@ -101,6 +101,10 @@ dt{font-weight:800;color:var(--mark)}dd{margin:0}
 .side .sheep{bottom:-6px}
 .slip,.acts{position:relative;z-index:1}.slip{overflow:clip}
 .acts{display:grid;gap:4px;margin-top:22px}.side .acts{margin-top:0}.side .go{margin-top:0}
+.sns{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:8px;margin-top:18px}
+.sns a,.sns button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:74px;padding:8px 2px;border:0;border-radius:14px;background:var(--paper);color:var(--ink);font:700 14px/1.2 var(--go);text-decoration:none;box-shadow:0 4px 0 var(--deep)}
+.sns a:active,.sns button:active{transform:translateY(3px);box-shadow:0 1px 0 var(--deep)}
+.sns svg{width:32px;height:32px}
 .row{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
 .row .mini{flex:1 1 140px}
 @media(min-width:1000px){
@@ -112,7 +116,7 @@ dt{font-weight:800;color:var(--mark)}dd{margin:0}
 }
 dialog{border:0;border-radius:12px;padding:16px;width:min(94vw,460px);max-height:94vh;background:var(--paper);color:var(--ink)}
 dialog::backdrop{background:rgb(20 4 4/.78)}
-dialog img{display:block;width:100%;aspect-ratio:4/5;background:#eee;border-radius:6px}
+dialog img{display:block;width:min(100%,40vh);margin:0 auto;aspect-ratio:4/5;background:#eee;border-radius:6px}
 dialog label{display:flex;align-items:center;gap:10px;min-height:44px;margin-top:8px;font-weight:700}
 dialog input{width:22px;height:22px;accent-color:var(--mark)}
 dialog .mini{border-color:var(--ink);color:var(--ink)}
@@ -164,7 +168,13 @@ dialog .go{margin-top:6px;min-height:52px;font-size:18px}
   <div class="side" id="side"><div class="hero"><div class="bub" id="say3" role="status"></div><svg class="sheep" viewBox="0 0 320 300" id="sheep2" aria-hidden="true"></svg></div></div>
   <div id="paper"><article class="slip" id="slip"></article>
   <div class="acts" id="acts"><button class="go" id="pic">画像にして晒す</button>
-  <div class="row"><button class="mini" id="copy">文章をコピー</button><button class="mini" id="again">同じ字でもう一回</button><button class="mini" id="tie">結んで忘れてもらう</button></div>
+  <div class="sns" aria-label="結果を送る">
+   <a id="toline" target="_blank" rel="noopener"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 4C8.800 4 3 8.600 3 14.400C3 19.600 7.700 23.900 14 24.700C15.200 24.900 14.900 26 14.500 28.300C14.500 29 15 29.200 15.700 28.800C20 26.400 29 21.500 29 14.400C29 8.600 23.200 4 16 4Z" fill="#06c755"/><path d="M9 14.500H9.010M16 14.500H16.010M23 14.500H23.010" stroke="#fff" stroke-width="3.600" stroke-linecap="round"/></svg>LINE</a>
+   <a id="tox" target="_blank" rel="noopener"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M6 5H11.500L26 27H20.500Z" fill="none" stroke="#1d1418" stroke-width="2.400"/><path d="M25 5L17.600 13.400M14.200 18.200L6.500 27" stroke="#1d1418" stroke-width="2.600"/></svg>X</a>
+   <button id="toinsta"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="4.500" y="4.500" width="23" height="23" rx="7" fill="none" stroke="#c8286e" stroke-width="3"/><circle cx="16" cy="16" r="5.200" fill="none" stroke="#c8286e" stroke-width="3"/><circle cx="22.600" cy="9.400" r="1.800" fill="#c8286e"/></svg>インスタ</button>
+   <button id="toany" hidden><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 19V4.500M10.500 9.500L16 4L21.500 9.500M9 14H6.500V27.500H25.500V14H23" fill="none" stroke="#1d1418" stroke-width="2.800" stroke-linecap="round" stroke-linejoin="round"/></svg>ほか</button>
+  </div>
+  <div class="row"><button class="mini" id="copylink">リンクだけコピー</button><button class="mini" id="copy">結果の文をコピー</button><button class="mini" id="again">同じ字でもう一回</button><button class="mini" id="tie">結んで忘れてもらう</button></div>
   <p class="note">ぜんぶ偏見。当たっても外れても羊は謝らない。</p></div></div>
  </section>
 </main>
@@ -345,7 +355,7 @@ async function askClaude(r){
 くじの運勢は「${r.rank}」で確定。測定値: ${r.bias.map(b=>b.l+' '+b.v).join('、')}。
 
 次のJSONだけを返す:
-{"read":"読めた名前。読めなければ空文字","alias":"二つ名。14字以内","orc":"運勢「${r.rank}」と2027年への総評。70字以内","bias":[{"l":"根拠の見出し。6字以内","v":"根拠。名前の一字や筆跡など。10字以内","t":"偏見。50字以内"},同じ形で計3つ。最低2つは名前の字面・響き・意味が根拠],"share":"名前の文字を一切含まない一番きつい偏見。45字以内","luck":{${keys.map(k=>`"${k}":"30字以内"`).join(',')}},"mercy":"最後に一言だけ、少し優しい。40字以内","say":"結果を見せながらの一言。18字以内"}
+{"read":"読めた名前。読めなければ空文字","alias":"名前の文字を一切含まない二つ名。14字以内","orc":"運勢「${r.rank}」と2027年への総評。70字以内","bias":[{"l":"根拠の見出し。6字以内","v":"根拠。名前の一字や筆跡など。10字以内","t":"偏見。50字以内"},同じ形で計3つ。最低2つは名前の字面・響き・意味が根拠],"share":"名前の文字を一切含まない一番きつい偏見。45字以内","luck":{${keys.map(k=>`"${k}":"30字以内"`).join(',')}},"mercy":"最後に一言だけ、少し優しい。40字以内","say":"結果を見せながらの一言。18字以内"}
 luckの中の数字は漢数字で書く。`,{images:blob,signal:ctl.signal,effort:'low',cache:false});
  const s=(v,n)=>typeof v==='string'&&v.trim()?v.trim().slice(0,n):'';
  const bias=(Array.isArray(j?.bias)?j.bias:[]).map(b=>({l:s(b?.l,10),v:s(b?.v,18),t:s(b?.t,90)})).filter(b=>b.t).slice(0,3);if(bias.length<2)throw{code:'invalid_json'};
@@ -378,7 +388,7 @@ box.onclick=()=>{if(box.dataset.m){box.dataset.m='';return}jolt()};
 function nameInk(c,r,W,H,color,t){const b=bbox(r.strokes.flat()),p=.03,k=Math.min(W/(b.w+p*2),H/(b.h+p*2),W*1.6);ink(c,r.strokes,k,(W-b.w*k)/2-b.x*k,(H-b.h*k)/2-b.y*k,color,t)}
 let play=0;
 function reveal(anim){
- const r=res;show('result');$('say3').textContent=r.say;
+ const r=res;show('result');links(r);$('say3').textContent=r.say;
  const s=$('slip');s.className='slip'+(anim?' open':'');
  s.innerHTML=`<div class="shead"><span>第${kan(r.no)}番</span><span>二〇二七年 未</span></div><h2 class="rank">${esc(r.rank)}</h2><p class="orc">${esc(r.orc)}</p>
  <div class="who"><canvas id="nm" role="img" aria-label="あなたが書いた名前"></canvas><span>殿</span></div>${r.read?`<p class="lab" style="margin-top:6px">「${esc(r.read)}」と読んだ。違ったら字のせいだ。</p>`:''}
@@ -395,11 +405,17 @@ function reveal(anim){
 $('draw').onclick=()=>start(false);$('drawai').onclick=()=>start(true);
 $('again').onclick=()=>{strokes=structuredClone(res.strokes);start(!!res.ai&&!$('aibox').hidden)};
 $('tie').onclick=()=>{cancelAnimationFrame(play);$('slip').className='slip tie';setTimeout(()=>{const w=innerWidth/2-40;knots.push(800+Math.round((Math.random()*2-1)*Math.min(w,700)));if(knots.length>14)knots.shift();rope();res=null;strokes=[];redo=0;ctl=null;$('slip').innerHTML='';$('shot').removeAttribute('src');shot=null;show('write');$('say').textContent='結んだ。お前の名前はもう忘れた。次の奴、書け。'},calm?0:800)};
-const plain=r=>`【毒舌ひつじみくじ 2027】\n${r.rank}\n「${r.alias}」\n\n${r.share}\n\n${r.luck.slice(0,4).map(([k,t])=>k+':'+t).join('\n')}\n\n※ぜんぶ偏見`;
-$('copy').onclick=async()=>{const b=$('copy');try{await navigator.clipboard.writeText(plain(res));b.textContent='コピーした'}catch{b.textContent='コピーできなかった'}setTimeout(()=>b.textContent='文章をコピー',1800)};
+const URL_='https://hitsujimikuji.github.io/',TAG='#毒舌ひつじみくじ';
+const post=r=>`羊に占わせたら【${r.rank}】「${r.alias}」\n\n${r.share}\n\n${TAG}`;
+const touch=matchMedia('(pointer:coarse)').matches;
+function links(r){const t=encodeURIComponent(post(r)),u=encodeURIComponent(URL_);
+ $('toline').href=touch?`https://line.me/R/share?text=${encodeURIComponent(post(r)+'\n'+URL_)}`:`https://social-plugins.line.me/lineit/share?url=${u}&text=${t}`;
+ $('tox').href=`https://x.com/intent/post?text=${t}&url=${u}`}
+const plain=r=>`【毒舌ひつじみくじ 2027】\n${r.rank}\n「${r.alias}」\n\n${r.share}\n\n${r.luck.slice(0,4).map(([k,t])=>k+':'+t).join('\n')}\n\n※ぜんぶ偏見\n${URL_}`;
+for(const[id,f]of[['copy',()=>plain(res)],['copylink',()=>URL_]]){const b=$(id),l=b.textContent;b.onclick=async()=>{try{await navigator.clipboard.writeText(f());b.textContent='コピーした'}catch{b.textContent='コピーできなかった'}setTimeout(()=>b.textContent=l,1800)}}
 
 /* ───────── 晒す用の画像 ───────── */
-let shot=null,saver=null;
+let shot=null,saver=null;const framed=window!==window.top;
 function wrap(c,t,x,y,w,lh,max){const ls=[];let l='';for(const ch of t){if(c.measureText(l+ch).width>w&&!'、。」)…?!ー'.includes(ch)){ls.push(l);l=''}l+=ch}ls.push(l);ls.slice(0,max).forEach((s,i)=>c.fillText(s,x,y+i*lh));return y+Math.min(ls.length,max)*lh}
 async function makeShot(){
  const r=res,W=1080,H=1350,c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d'),all=r.rank+r.alias+r.share+r.luck.flat().join('')+'毒舌ひつじみくじ2027番第殿ぜんぶ偏見。一二三四五六七八九十百';
@@ -415,19 +431,25 @@ async function makeShot(){
  g.fillRect(100,690,880,4);let z=78;do g.font=`400 ${z-=2}px "Yuji Boku",serif`;while(g.measureText(r.alias).width>860&&z>36);g.fillText(r.alias,540,796);
  g.textAlign='left';g.font='600 40px "Shippori Mincho B1",serif';let y=wrap(g,r.share,110,876,860,58,3)+24;g.fillStyle='#cfc4c4';g.fillRect(100,y-40,880,2);y+=24;
  for(const[k,t]of r.luck.slice(1,6)){if(y>1220)break;const two=(()=>{g.font='600 32px "Shippori Mincho B1",serif';return g.measureText(t).width>740})();if(two&&y+44>1236)continue;g.fillStyle='#d0220f';g.font='800 34px "Shippori Mincho B1",serif';g.fillText(k,110,y);g.fillStyle='#1d1418';g.font='600 32px "Shippori Mincho B1",serif';y=wrap(g,t,210,y,740,44,2)+16}
- g.fillStyle='#fff';g.font='800 32px "Shippori Mincho B1",serif';g.textAlign='center';g.fillText('ぜんぶ偏見。羊は謝らない。',540,1322);
+ g.fillStyle='#fff';g.font='800 32px "Shippori Mincho B1",serif';g.textAlign='left';g.fillText('ぜんぶ偏見。羊は謝らない。',60,1322);g.textAlign='right';g.fillText('hitsujimikuji.github.io',1020,1322);
  shot=await new Promise(f=>c.toBlob(f,'image/png'));const u=c.toDataURL('image/png');$('shot').src=u}
-$('pic').onclick=async()=>{$('dlg').showModal();await makeShot()};
+const canFile=()=>{try{return touch&&!framed&&!!navigator.canShare?.({files:[new File([''],'a.png',{type:'image/png'})]})}catch{return false}};
+async function openShot(insta){const f=canFile();
+ $('save').textContent=f?(insta?'インスタに送る':'画像を送る・保存'):'画像を保存';
+ $('hint').textContent=insta?(f?'次に出る画面でInstagramを選ぶ。見つからなければ画像を保存して、インスタのアプリから投稿する。':'画像を保存して、インスタのアプリから投稿する。長押し、または右クリックでも保存できる。'):'画像を長押し、または右クリックでも保存できる。';
+ $('dlg').showModal();await makeShot()}
+$('pic').onclick=()=>openShot(false);$('toinsta').onclick=()=>openShot(true);
+$('toany').onclick=()=>navigator.share({text:post(res),url:URL_}).catch(()=>{});
 $('mask').onchange=makeShot;$('close').onclick=()=>$('dlg').close();$('dlg').onclick=e=>{if(e.target===$('dlg'))$('dlg').close()};
 $('save').onclick=async()=>{if(!shot)return;const n='dokuzetsu-hitsujimikuji-2027.png',h=$('hint');
  try{if(saver){await saver.save({filename:n,data:shot});h.textContent='保存した。晒す勇気があるなら晒せ。';return}
-  const f=new File([shot],n,{type:'image/png'});if(matchMedia('(pointer:coarse)').matches&&navigator.canShare?.({files:[f]})){await navigator.share({files:[f]});return}
+  const f=new File([shot],n,{type:'image/png'});if(canFile()){await navigator.share({files:[f]});return}
   const a=document.createElement('a');a.href=URL.createObjectURL(shot);a.download=n;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000)}
  catch(e){if(e?.name!=='AbortError')h.textContent='ここからは保存できなかった。画像を長押しか右クリックで保存して。'}};
 
 /* ───────── 起動 ───────── */
 show('write');
-const framed=window!==window.top;if(framed)$('save').hidden=true;       // 埋め込み時はブラウザ標準の保存が効かない
+if(framed)$('save').hidden=true;else if(navigator.share)$('toany').hidden=false;       // 埋め込み時はブラウザ標準の保存が効かない
 (async()=>{const use=window.claude?.use;if(!use)return;
  use('downloads').then(x=>{saver=x;if(x)$('save').hidden=false}).catch(()=>{});
  try{const s=await use('sample');if(s&&(await s.limits())?.images){ai=s;$('aibox').hidden=false}}catch{}})();
